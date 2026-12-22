@@ -217,10 +217,10 @@ porém, é preciso ter o SDK.
 ### Linux
 
 ```bash
-./install.sh            # publica App e Worker, cria o atalho no menu e ativa o serviço
-./install.sh --linger   # o mesmo, e o serviço sobe com a máquina mesmo sem login
-./uninstall.sh          # remove tudo, mas mantém o banco de dados
-./uninstall.sh --remover-dados   # remove também o banco (irreversível)
+deploy/install.sh            # publica App e Worker, cria o atalho no menu e ativa o serviço
+deploy/install.sh --linger   # o mesmo, e o serviço sobe com a máquina mesmo sem login
+deploy/uninstall.sh          # remove tudo, mas mantém o banco de dados
+deploy/uninstall.sh --remover-dados   # remove também o banco (irreversível)
 ```
 
 A instalação é por usuário, sem sudo:
@@ -229,7 +229,7 @@ A instalação é por usuário, sem sudo:
 - o app aparece como "AutoFipe" no menu de aplicativos e pode ser aberto pelo comando `autofipe`;
 - o Worker vira o serviço de usuário `autofipe-worker` do systemd.
 
-Rodar `./install.sh` de novo atualiza a instalação. Configurações próprias do Worker devem ficar em
+Rodar `deploy/install.sh` de novo atualiza a instalação. Configurações próprias do Worker devem ficar em
 `~/.local/opt/autofipe/worker/appsettings.Production.json`, que nunca é sobrescrito.
 
 ```bash
@@ -242,10 +242,10 @@ journalctl --user -u autofipe-worker -f      # logs do Worker
 Num PowerShell aberto na pasta do projeto (não precisa ser administrador):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\install.ps1                         # instala/atualiza
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -AtalhoAreaDeTrabalho   # + atalho na Área de Trabalho
-powershell -ExecutionPolicy Bypass -File .\uninstall.ps1                       # remove, mantendo o banco
-powershell -ExecutionPolicy Bypass -File .\uninstall.ps1 -RemoverDados         # remove também o banco
+powershell -ExecutionPolicy Bypass -File .\deploy\install.ps1                         # instala/atualiza
+powershell -ExecutionPolicy Bypass -File .\deploy\install.ps1 -AtalhoAreaDeTrabalho   # + atalho na Área de Trabalho
+powershell -ExecutionPolicy Bypass -File .\deploy\uninstall.ps1                       # remove, mantendo o banco
+powershell -ExecutionPolicy Bypass -File .\deploy\uninstall.ps1 -RemoverDados         # remove também o banco
 ```
 
 - **Arquivos e atalhos:** ficam em `%LOCALAPPDATA%\Programs\AutoFipe` (ou em `AUTOFIPE_PREFIX`). O app ganha atalho

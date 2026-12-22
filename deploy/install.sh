@@ -23,7 +23,7 @@ UNIT_FILE="$UNIT_DIR/$SERVICO.service"
 DESKTOP_FILE="$DADOS_XDG/applications/autofipe.desktop"
 ICON_FILE="$DADOS_XDG/icons/hicolor/scalable/apps/autofipe.svg"
 BIN_LINK="$HOME/.local/bin/autofipe"
-RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # raiz do projeto (o script fica em deploy/)
 
 LINGER=0
 SERVICO_ATIVO=1

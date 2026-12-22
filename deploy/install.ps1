@@ -42,11 +42,11 @@ function Aviso([string]$m) { Write-Host " !  $m" -ForegroundColor Yellow }
 function Falha([string]$m) { Write-Host " X  $m" -ForegroundColor Red; exit 1 }
 
 if ($PSVersionTable.PSEdition -eq 'Core' -and -not $IsWindows) {
-    Falha 'Este script é para Windows. No Linux, use ./install.sh.'
+    Falha 'Este script é para Windows. No Linux, use deploy/install.sh.'
 }
 
 $NomeTarefa     = 'AutoFipe Worker'
-$Raiz           = $PSScriptRoot
+$Raiz           = Split-Path -Parent $PSScriptRoot   # raiz do projeto (o script fica em deploy\)
 $Prefix         = if ($env:AUTOFIPE_PREFIX) { $env:AUTOFIPE_PREFIX } else { Join-Path $env:LOCALAPPDATA 'Programs\AutoFipe' }
 $Prefix         = [IO.Path]::GetFullPath($Prefix).TrimEnd('\')
 $AppExe         = Join-Path $Prefix 'app\AutoFipe.App.exe'
@@ -133,7 +133,7 @@ try {
         if (Test-Path $alvo) { Remove-Item $alvo -Recurse -Force }
         Copy-Item -Path (Join-Path $Stage $d) -Destination $alvo -Recurse
     }
-    Copy-Item (Join-Path $Raiz 'uninstall.ps1') (Join-Path $Prefix 'uninstall.ps1') -Force
+    Copy-Item (Join-Path $PSScriptRoot 'uninstall.ps1') (Join-Path $Prefix 'uninstall.ps1') -Force
     Ok 'Arquivos instalados.'
 }
 finally {
