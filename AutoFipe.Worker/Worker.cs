@@ -43,7 +43,7 @@ public class Worker(
         // Recicla o log da API conforme a retenção configurada no App.
         try
         {
-            var removidos = await scope.ServiceProvider.GetRequiredService<ApiLogService>().ReciclarAsync(ct);
+            var removidos = await scope.ServiceProvider.GetRequiredService<ApiLogService>().ReciclarSeAutomaticoAsync(ct);
             if (removidos > 0) logger.LogInformation("Log da API: {Qtd} registro(s) antigo(s) removido(s).", removidos);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

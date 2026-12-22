@@ -12,36 +12,75 @@ public class ApiLogService(AutoFipeDbFactory db)
     public const string ChaveDiasRetencao = "ApiLog.DiasRetencao";
     public const int DiasRetencaoPadrao = 30;
     public const int DiasRetencaoMaximo = 3650;
+    public const string ChaveLimpezaAutomatica = "ApiLog.LimpezaAutomatica";
 
     public async Task<int> ObterDiasRetencaoAsync(CancellationToken ct = default)
     {
-        await using var ctx = db.CreateDbContext();
-        var valor = await ctx.Configuracoes.AsNoTracking()
-            .Where(c => c.Chave == ChaveDiasRetencao).Select(c => c.Valor).FirstOrDefaultAsync(ct);
+        var valor = await LerConfiguracaoAsync(ChaveDiasRetencao, ct);
         return int.TryParse(valor, out var dias) && dias is >= 1 and <= DiasRetencaoMaximo ? dias : DiasRetencaoPadrao;
     }
 
-    /// <summary>Grava a retenção e já remove o que passou do novo prazo.</summary>
+    /// <summary>Se os registros antigos são removidos automaticamente (App e Worker). Padrão: ligado.</summary>
+    public async Task<bool> ObterLimpezaAutomaticaAsync(CancellationToken ct = default)
+    {
+        var valor = await LerConfiguracaoAsync(ChaveLimpezaAutomatica, ct);
+        return !bool.TryParse(valor, out var ligada) || ligada;
+    }
+
+    public Task DefinirLimpezaAutomaticaAsync(bool ligada, CancellationToken ct = default) =>
+        GravarConfiguracaoAsync(ChaveLimpezaAutomatica, ligada.ToString(), ct);
+
+    /// <summary>Grava a retenção e, se a limpeza automática estiver ligada, já remove o que passou do novo prazo.</summary>
     public async Task<int> DefinirDiasRetencaoAsync(int dias, CancellationToken ct = default)
     {
         dias = Math.Clamp(dias, 1, DiasRetencaoMaximo);
-        await using (var ctx = db.CreateDbContext())
-        {
-            var cfg = await ctx.Configuracoes.FirstOrDefaultAsync(c => c.Chave == ChaveDiasRetencao, ct);
-            if (cfg is null) ctx.Configuracoes.Add(new Configuracao { Chave = ChaveDiasRetencao, Valor = dias.ToString() });
-            else cfg.Valor = dias.ToString();
-            await ctx.SaveChangesAsync(ct);
-        }
-        return await ReciclarAsync(ct);
+        await GravarConfiguracaoAsync(ChaveDiasRetencao, dias.ToString(), ct);
+        return await ReciclarSeAutomaticoAsync(ct);
     }
 
-    /// <summary>Remove registros mais antigos que a retenção configurada. Retorna quantos foram removidos.</summary>
-    public async Task<int> ReciclarAsync(CancellationToken ct = default)
+    /// <summary>
+    /// Limpeza automática (ao abrir o App, a cada ciclo do Worker etc.): remove os registros mais antigos
+    /// que a retenção configurada, só se a limpeza automática estiver ligada. Retorna quantos foram removidos.
+    /// </summary>
+    public async Task<int> ReciclarSeAutomaticoAsync(CancellationToken ct = default)
     {
-        var dias = await ObterDiasRetencaoAsync(ct);
-        var limite = DateTime.UtcNow.AddDays(-dias);
+        if (!await ObterLimpezaAutomaticaAsync(ct)) return 0;
+        return await ReciclarAsync(await ObterDiasRetencaoAsync(ct), ct);
+    }
+
+    /// <summary>Remove os registros com mais de <paramref name="dias"/> dias, independente da limpeza automática.</summary>
+    public async Task<int> ReciclarAsync(int dias, CancellationToken ct = default)
+    {
+        var limite = LimiteRetencao(dias);
         await using var ctx = db.CreateDbContext();
         return await ctx.ApiLogs.Where(l => l.DataHora < limite).ExecuteDeleteAsync(ct);
+    }
+
+    /// <summary>Quantos registros têm mais de <paramref name="dias"/> dias.</summary>
+    public async Task<int> ContarAntigosAsync(int dias, CancellationToken ct = default)
+    {
+        var limite = LimiteRetencao(dias);
+        await using var ctx = db.CreateDbContext();
+        return await ctx.ApiLogs.CountAsync(l => l.DataHora < limite, ct);
+    }
+
+    private static DateTime LimiteRetencao(int dias) =>
+        DateTime.UtcNow.AddDays(-Math.Clamp(dias, 1, DiasRetencaoMaximo));
+
+    private async Task<string?> LerConfiguracaoAsync(string chave, CancellationToken ct)
+    {
+        await using var ctx = db.CreateDbContext();
+        return await ctx.Configuracoes.AsNoTracking()
+            .Where(c => c.Chave == chave).Select(c => c.Valor).FirstOrDefaultAsync(ct);
+    }
+
+    private async Task GravarConfiguracaoAsync(string chave, string valor, CancellationToken ct)
+    {
+        await using var ctx = db.CreateDbContext();
+        var cfg = await ctx.Configuracoes.FirstOrDefaultAsync(c => c.Chave == chave, ct);
+        if (cfg is null) ctx.Configuracoes.Add(new Configuracao { Chave = chave, Valor = valor });
+        else cfg.Valor = valor;
+        await ctx.SaveChangesAsync(ct);
     }
 
     public async Task<int> LimparTudoAsync(CancellationToken ct = default)

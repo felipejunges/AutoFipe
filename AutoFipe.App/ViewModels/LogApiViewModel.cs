@@ -34,7 +34,9 @@ public partial class LogApiViewModel(AppServices services, IDialogHost host) : V
     [ObservableProperty] private string _resumo = "";
     [ObservableProperty] private decimal? _diasRetencao = ApiLogService.DiasRetencaoPadrao;
     [ObservableProperty] private bool _retencaoAlterada;
+    [ObservableProperty] private bool _limpezaAutomatica = true;
     private int _diasSalvos = ApiLogService.DiasRetencaoPadrao;
+    private bool _carregandoConfig;
 
     public int DiasMaximo => ApiLogService.DiasRetencaoMaximo;
     public bool TemItens => Itens.Count > 0;
@@ -42,6 +44,10 @@ public partial class LogApiViewModel(AppServices services, IDialogHost host) : V
     partial void OnSomenteErrosChanged(bool value) => _ = CarregarAsync();
     partial void OnOrigemChanged(string value) => _ = CarregarAsync();
     partial void OnDiasRetencaoChanged(decimal? value) => RetencaoAlterada = value is { } d && (int)d != _diasSalvos;
+    partial void OnLimpezaAutomaticaChanged(bool value)
+    {
+        if (!_carregandoConfig) _ = SalvarLimpezaAutomaticaAsync(value);
+    }
 
     /// <summary>Busca por texto com pequena espera, para não consultar a cada tecla.</summary>
     partial void OnTextoChanged(string value)
@@ -59,9 +65,12 @@ public partial class LogApiViewModel(AppServices services, IDialogHost host) : V
     public async Task InicializarAsync()
     {
         _diasSalvos = await services.ApiLog.ObterDiasRetencaoAsync();
+        _carregandoConfig = true;
+        try { LimpezaAutomatica = await services.ApiLog.ObterLimpezaAutomaticaAsync(); }
+        finally { _carregandoConfig = false; }
         DiasRetencao = _diasSalvos;
         RetencaoAlterada = false;
-        await services.ApiLog.ReciclarAsync();
+        await services.ApiLog.ReciclarSeAutomaticoAsync();
         await CarregarAsync();
     }
 
@@ -81,10 +90,12 @@ public partial class LogApiViewModel(AppServices services, IDialogHost host) : V
 
         var filtrado = SomenteErros || !string.IsNullOrWhiteSpace(Texto) || Origem != "Todas";
         Resumo = total == 0
-            ? $"Nenhuma chamada registrada. Os registros são mantidos por {_diasSalvos} dia(s)."
+            ? "Nenhuma chamada registrada." + (LimpezaAutomatica
+                ? $" Os registros são mantidos por {_diasSalvos} dia(s)."
+                : " A limpeza automática está desligada.")
             : (filtrado ? $"{logs.Count} de {total} registro(s) com os filtros" : $"{total} registro(s)")
               + (logs.Count == Limite ? $" · exibindo os {Limite} mais recentes" : "")
-              + $" · mantidos por {_diasSalvos} dia(s)";
+              + (LimpezaAutomatica ? $" · mantidos por {_diasSalvos} dia(s)" : " · limpeza automática desligada");
     }
 
     private async Task CarregarDetalheAsync(ApiLogItem? item)
@@ -110,15 +121,55 @@ public partial class LogApiViewModel(AppServices services, IDialogHost host) : V
         await CarregarAsync();
     }
 
-    [RelayCommand]
-    private async Task LimparTudo()
+    private async Task SalvarLimpezaAutomaticaAsync(bool ligada)
     {
-        if (!await host.ConfirmarAsync("Limpar log da API",
-                "Todos os registros de chamadas à API serão excluídos. Esta ação não pode ser desfeita. Continuar?",
-                "Limpar", perigo: true))
+        await services.ApiLog.DefinirLimpezaAutomaticaAsync(ligada);
+        var removidos = ligada ? await services.ApiLog.ReciclarSeAutomaticoAsync() : 0;
+        host.Status(!ligada
+            ? "Limpeza automática do log da API desligada. Os registros só são removidos manualmente."
+            : removidos > 0
+                ? $"Limpeza automática ligada: {removidos} registro(s) com mais de {_diasSalvos} dia(s) removido(s)."
+                : $"Limpeza automática ligada: registros com mais de {_diasSalvos} dia(s) serão removidos.");
+        await CarregarAsync();
+    }
+
+    /// <summary>Remove agora os registros mais antigos que o número de dias informado (mesmo com a limpeza automática desligada).</summary>
+    [RelayCommand]
+    private async Task ReciclarAgora()
+    {
+        if (DiasRetencao is not { } d) return;
+        var dias = Math.Clamp((int)d, 1, ApiLogService.DiasRetencaoMaximo);
+        var antigos = await services.ApiLog.ContarAntigosAsync(dias);
+        if (antigos == 0)
+        {
+            host.Status($"Nenhum registro do log da API tem mais de {dias} dia(s). Nada foi excluído.");
+            return;
+        }
+        var alerta = RetencaoAlterada ? $" O prazo de {dias} dia(s) ainda não foi salvo; ele é usado só nesta reciclagem." : "";
+        if (!await host.ConfirmarAsync("Reciclar log da API",
+                $"{antigos} registro(s) com mais de {dias} dia(s) serão excluídos. Esta ação não pode ser desfeita.{alerta} Continuar?",
+                "Reciclar", perigo: true))
+            return;
+        var n = await services.ApiLog.ReciclarAsync(dias);
+        host.Status($"Log da API reciclado: {n} registro(s) com mais de {dias} dia(s) excluído(s).");
+        await CarregarAsync();
+    }
+
+    [RelayCommand]
+    private async Task ExcluirTudo()
+    {
+        var total = await services.ApiLog.ContarAsync();
+        if (total == 0)
+        {
+            host.Status("O log da API já está vazio.");
+            return;
+        }
+        if (!await host.ConfirmarAsync("Excluir todo o log da API",
+                $"Todos os {total} registro(s) de chamadas à API serão excluídos. Esta ação não pode ser desfeita. Continuar?",
+                "Excluir tudo", perigo: true))
             return;
         var n = await services.ApiLog.LimparTudoAsync();
-        host.Status($"Log da API limpo: {n} registro(s) excluído(s).");
+        host.Status($"Log da API excluído: {n} registro(s).");
         await CarregarAsync();
     }
 

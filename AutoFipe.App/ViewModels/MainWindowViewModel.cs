@@ -64,7 +64,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDialogHost
             if (Veiculos.Count > 0) VeiculoSelecionado = Veiculos[0];
             _ = Task.Run(async () =>
             {
-                try { await _services.ApiLog.ReciclarAsync(); } catch { /* não essencial */ }
+                try { await _services.ApiLog.ReciclarSeAutomaticoAsync(); } catch { /* não essencial */ }
             });
         }
         catch (Exception ex)

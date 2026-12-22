@@ -75,9 +75,15 @@ Toda chamada HTTP à API, feita pelo App ou pelo Worker, é gravada na tabela `A
 - status e corpo da resposta (até 256 KB);
 - duração e erros de rede.
 
-A tela **Log da API** permite buscar, filtrar por origem e por erros, ver os detalhes e copiá-los. O prazo de
-retenção tem padrão de 30 dias e é definido nessa mesma tela. Registros mais antigos que o prazo são apagados
-ao abrir o App, a cada ciclo do Worker e quando um novo prazo é salvo.
+A tela **Log da API** permite buscar, filtrar por origem e por erros, ver os detalhes e copiá-los. Nela também
+ficam as opções de limpeza (gravadas no banco, valem para App e Worker):
+
+- **Manter por N dias:** prazo de retenção, com padrão de 30 dias.
+- **Limpeza automática:** ligada por padrão. Quando ligada, os registros mais antigos que o prazo são apagados ao
+  abrir o App, a cada ciclo do Worker e quando um novo prazo é salvo. Desligada, nada é apagado sozinho.
+- **Reciclar agora:** apaga na hora os registros mais antigos que o número de dias informado, mesmo com a
+  limpeza automática desligada. Pede confirmação, dizendo quantos registros serão excluídos.
+- **Excluir tudo:** apaga todo o log, também com confirmação.
 
 ## Tecnologia
 
