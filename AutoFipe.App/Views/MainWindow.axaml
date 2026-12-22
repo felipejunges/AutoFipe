@@ -1,0 +1,233 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AutoFipe.App.ViewModels"
+        xmlns:ui="using:AutoFipe.App.Visual"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="760"
+        x:Class="AutoFipe.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/autofipe.ico"
+        Width="1320" Height="860" MinWidth="1000" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource PageBrush}"
+        Title="AutoFipe">
+
+    <Panel>
+        <Grid ColumnDefinitions="290,*">
+
+            <!-- ===== Barra lateral (sempre escura) ===== -->
+            <ThemeVariantScope RequestedThemeVariant="Dark">
+                <Border Background="{StaticResource SidebarBrush}">
+                    <DockPanel Margin="16,20,16,14">
+
+                        <!-- Marca -->
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="4,0,0,22">
+                            <Border Width="40" Height="40" CornerRadius="11" Background="{StaticResource DestaqueBrush}"
+                                    BoxShadow="0 6 16 -4 #AA4F46E5">
+                                <PathIcon Data="{x:Static ui:Icones.Carro}" Width="22" Height="22" Foreground="White"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="AutoFipe" FontSize="19" FontWeight="Bold" Foreground="White"/>
+                                <TextBlock Text="Cotações da Tabela FIPE" FontSize="11.5" Foreground="#9AA0C3"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel DockPanel.Dock="Top" Spacing="10">
+                            <Button Command="{Binding NovoVeiculoCommand}" Classes="accent"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="0,9">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <PathIcon Data="{x:Static ui:Icones.Mais}" Width="14" Height="14"/>
+                                    <TextBlock Text="Novo veículo"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBox Text="{Binding Filtro}" Watermark="Buscar modelo ou placa" Background="#14FFFFFF"
+                                     BorderBrush="#22FFFFFF">
+                                <TextBox.InnerLeftContent>
+                                    <PathIcon Data="{x:Static ui:Icones.Busca}" Width="14" Height="14" Margin="10,0,0,0"
+                                              Foreground="#8C92B5"/>
+                                </TextBox.InnerLeftContent>
+                            </TextBox>
+                            <TextBlock Text="MEUS VEÍCULOS" Classes="overline" Foreground="#7F86AD" Margin="6,10,0,0"/>
+                        </StackPanel>
+
+                        <!-- Ações inferiores -->
+                        <StackPanel DockPanel.Dock="Bottom" Spacing="2" Margin="0,10,0,0">
+                            <Border Height="1" Background="#1FFFFFFF" Margin="4,0,4,8"/>
+                            <Button Classes="ghost nav" Command="{Binding AbrirLogCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <PathIcon Data="{x:Static ui:Icones.Historico}"/>
+                                    <TextBlock Text="Log de consultas"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="ghost nav" Command="{Binding AbrirLogApiCommand}"
+                                    ToolTip.Tip="Chamadas HTTP à API FIPE: parâmetros, status, headers e corpo">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <PathIcon Data="{x:Static ui:Icones.Api}"/>
+                                    <TextBlock Text="Log da API"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="ghost nav" Command="{Binding ExportarCommand}" IsEnabled="{Binding !Ocupado}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <PathIcon Data="{x:Static ui:Icones.Exportar}"/>
+                                    <TextBlock Text="Exportar banco"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="ghost nav" Command="{Binding ExportarExcelCommand}" IsEnabled="{Binding !Ocupado}"
+                                    ToolTip.Tip="Gera uma planilha .xlsx com uma aba por veículo e suas cotações">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <PathIcon Data="{x:Static ui:Icones.Planilha}"/>
+                                    <TextBlock Text="Exportar para Excel"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="ghost nav" Command="{Binding ImportarCommand}" IsEnabled="{Binding !Ocupado}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <PathIcon Data="{x:Static ui:Icones.Importar}"/>
+                                    <TextBlock Text="Importar banco"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="ghost nav" Command="{Binding AlternarTemaCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <PathIcon Data="{x:Static ui:Icones.Tema}"/>
+                                    <TextBlock Text="{Binding TemaTexto}"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="ghost nav" Command="{Binding AtualizarCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <PathIcon Data="{x:Static ui:Icones.Atualizar}"/>
+                                    <TextBlock Text="Atualizar"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- Lista de veículos -->
+                        <Panel>
+                            <StackPanel IsVisible="{Binding SemVeiculos}" Spacing="6" Margin="6,8">
+                                <TextBlock Text="Nenhum veículo por aqui." Foreground="#B9BEDB"/>
+                                <TextBlock Text="Cadastre o primeiro no botão acima." FontSize="12" Foreground="#7F86AD"
+                                           TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <ListBox ItemsSource="{Binding Veiculos}" SelectedItem="{Binding VeiculoSelecionado}"
+                                     Classes="veiculos" Background="Transparent">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate DataType="vm:VeiculoItem">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <Border Classes="avatar" Background="{Binding CorFundo}" Margin="0,0,12,0">
+                                                <PathIcon Data="{x:Static ui:Icones.Carro}" Foreground="{Binding CorFrente}"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                                <TextBlock Text="{Binding Descricao}" FontWeight="SemiBold" Foreground="White"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Detalhe}" FontSize="12" Foreground="#8C92B5"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="8,0,0,0" Spacing="3">
+                                                <TextBlock Text="{Binding ValorTexto}" FontSize="12.5" FontWeight="SemiBold"
+                                                           Foreground="#E0E3FF" HorizontalAlignment="Right"/>
+                                                <TextBlock Text="FIPE" FontSize="10" FontWeight="Bold" Foreground="#A5B4FC"
+                                                           HorizontalAlignment="Right" IsVisible="{Binding TemFipe}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Panel>
+                    </DockPanel>
+                </Border>
+            </ThemeVariantScope>
+
+            <!-- ===== Conteúdo ===== -->
+            <DockPanel Grid.Column="1">
+                <Border DockPanel.Dock="Bottom" Padding="24,6" BorderThickness="0,1,0,0"
+                        BorderBrush="{DynamicResource BorderSoftBrush}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding MensagemStatus}" Classes="muted small" TextTrimming="CharacterEllipsis"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding CaminhoBanco}">
+                            <PathIcon Data="{x:Static ui:Icones.Banco}" Width="11" Height="11" Foreground="{DynamicResource MutedBrush}"/>
+                            <TextBlock Text="{Binding CaminhoBanco}" Classes="muted small" MaxWidth="420"
+                                       TextTrimming="LeadingCharacterEllipsis"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Panel>
+                    <!-- Estado vazio -->
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14"
+                                IsVisible="{Binding Conteudo, Converter={x:Static ObjectConverters.IsNull}}">
+                        <Border Width="84" Height="84" CornerRadius="42" Background="{DynamicResource AccentSoftBrush}"
+                                HorizontalAlignment="Center">
+                            <PathIcon Data="{x:Static ui:Icones.Grafico}" Width="38" Height="38"
+                                      Foreground="{DynamicResource AccentTextBrush}"/>
+                        </Border>
+                        <TextBlock Text="Acompanhe a valorização do seu veículo" Classes="h2" FontSize="20"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="Selecione um veículo na lateral ou cadastre um novo." Classes="muted"
+                                   HorizontalAlignment="Center"/>
+                        <Button Command="{Binding NovoVeiculoCommand}" Classes="accent" HorizontalAlignment="Center"
+                                Margin="0,6,0,0">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{x:Static ui:Icones.Mais}" Width="14" Height="14"/>
+                                <TextBlock Text="Cadastrar veículo"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <ContentControl Classes="pagina" Content="{Binding Conteudo}"/>
+                </Panel>
+            </DockPanel>
+        </Grid>
+
+        <!-- Diálogo modal (overlay) -->
+        <Border Background="#8C0B0D17" IsVisible="{Binding Dialogo, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Border Classes="card" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    MinWidth="420" MaxWidth="660" Padding="28" CornerRadius="18"
+                    BoxShadow="0 24 64 -12 #80000000">
+                <ContentControl Classes="dialogo" Content="{Binding Dialogo}"/>
+            </Border>
+        </Border>
+
+        <!-- Ocupado -->
+        <Border Background="#660B0D17" IsVisible="{Binding Ocupado}">
+            <Border Classes="card" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28,22">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Processando banco de dados…" Classes="h2"/>
+                    <ProgressBar IsIndeterminate="True" Width="260"/>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Panel>
+
+    <Window.Styles>
+        <!-- Itens da lista de veículos -->
+        <Style Selector="ListBox.veiculos ListBoxItem">
+            <Setter Property="Padding" Value="10,9"/>
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="CornerRadius" Value="12"/>
+        </Style>
+        <Style Selector="ListBox.veiculos ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#14FFFFFF"/>
+        </Style>
+        <Style Selector="ListBox.veiculos ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3D6366F1"/>
+            <Setter Property="BorderBrush" Value="#806366F1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="ListBox.veiculos ListBoxItem:selected:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#4D6366F1"/>
+        </Style>
+
+        <!-- Navegação da barra lateral -->
+        <Style Selector="Button.nav">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="12,9"/>
+            <Setter Property="Foreground" Value="#C7CBE6"/>
+        </Style>
+        <Style Selector="Button.nav PathIcon">
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="16"/>
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#14FFFFFF"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+    </Window.Styles>
+</Window>

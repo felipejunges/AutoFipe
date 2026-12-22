@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:AutoFipe.App.Visual"
+             x:Class="AutoFipe.App.Views.Controles.SeletorMes">
+
+    <!-- Campo digitável (mm/aaaa) + botão que abre a grade de meses do ano -->
+    <TextBox x:Name="Texto" Watermark="mm/aaaa" MaxLength="20">
+        <TextBox.InnerRightContent>
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,3,0">
+                <TextBlock x:Name="NomeMes" Classes="muted small" VerticalAlignment="Center"/>
+                <Button x:Name="BotaoCalendario" Classes="ghost icone" Width="30" Height="28"
+                        ToolTip.Tip="Escolher mês" Focusable="False">
+                    <PathIcon Data="{x:Static ui:Icones.Calendario}"/>
+                    <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight">
+                            <StackPanel Width="272" Spacing="10" Margin="2">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Button x:Name="AnoAnterior" Classes="ghost icone" ToolTip.Tip="Ano anterior">
+                                        <PathIcon Data="{x:Static ui:Icones.Anterior}"/>
+                                    </Button>
+                                    <TextBlock x:Name="AnoTexto" Grid.Column="1" Classes="h2"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Button x:Name="ProximoAno" Grid.Column="2" Classes="ghost icone" ToolTip.Tip="Próximo ano">
+                                        <PathIcon Data="{x:Static ui:Icones.Proximo}"/>
+                                    </Button>
+                                </Grid>
+
+                                <UniformGrid x:Name="Grade" Columns="4" Rows="3" ColumnSpacing="6" RowSpacing="6"/>
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel x:Name="Legenda" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentTextBrush}"/>
+                                        <TextBlock Text="já tem valor FIPE" Classes="muted small"/>
+                                    </StackPanel>
+                                    <Button x:Name="MesAtual" Grid.Column="1" Classes="ghost" Content="Mês atual" Padding="10,5"/>
+                                </Grid>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </StackPanel>
+        </TextBox.InnerRightContent>
+    </TextBox>
+</UserControl>

@@ -1,0 +1,275 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AutoFipe.App.ViewModels"
+             xmlns:ui="using:AutoFipe.App.Visual"
+             xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="900"
+             x:Class="AutoFipe.App.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="28,24" Spacing="18">
+
+            <!-- ===== Cabeçalho do veículo ===== -->
+            <Border Classes="card" Padding="22">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Classes="avatar grande" Background="{Binding CorFundo}" Margin="0,0,18,0" VerticalAlignment="Top">
+                        <PathIcon Data="{x:Static ui:Icones.Carro}" Foreground="{Binding CorFrente}"/>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Titulo}" Classes="h1" TextTrimming="CharacterEllipsis"/>
+                        <WrapPanel ItemSpacing="8" LineSpacing="8">
+                            <!-- Placa estilo Mercosul -->
+                            <Border Classes="placa">
+                                <StackPanel>
+                                    <Border Background="#1D3F9A" Height="9">
+                                        <TextBlock Text="BRASIL" FontSize="6.5" FontWeight="Bold" Foreground="White"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" LetterSpacing="1"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding Placa}" FontSize="15" FontWeight="Bold" Foreground="#111827"
+                                               FontFamily="DejaVu Sans Mono, Consolas, Menlo, monospace"
+                                               LetterSpacing="1" Margin="10,0,10,1" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="pill neutro" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding TipoTexto}"/>
+                            </Border>
+                            <Border Classes="pill neutro" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Ano}"/>
+                            </Border>
+                            <Border Classes="pill neutro" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Ellipse Width="10" Height="10" Fill="{Binding CorFundo}" Stroke="#40000000"
+                                             StrokeThickness="1" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Cor}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="pill" Classes.neutro="{Binding !TemFipe}" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding FipeTexto}"/>
+                            </Border>
+                            <Border Classes="pill neutro" VerticalAlignment="Center" IsVisible="{Binding BuscaAutomaticaDesligada}"
+                                    ToolTip.Tip="O Worker não busca a cotação deste veículo. Use 'Consultar FIPE' ou ative em Editar.">
+                                <TextBlock Text="Busca automática desligada"/>
+                            </Border>
+                            <Border Classes="pill neutro" VerticalAlignment="Center" IsVisible="{Binding TemRenavam}">
+                                <TextBlock Text="{Binding RenavamTexto}"/>
+                            </Border>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+                        <Button Command="{Binding ConsultarFipeCommand}" IsVisible="{Binding TemFipe}"
+                                IsEnabled="{Binding !Consultando}" Classes="accent">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{x:Static ui:Icones.Nuvem}" Width="16" Height="16"
+                                          IsVisible="{Binding !Consultando}"/>
+                                <ProgressBar IsIndeterminate="True" Width="16" MinWidth="16" Height="3"
+                                             IsVisible="{Binding Consultando}" VerticalAlignment="Center"/>
+                                <TextBlock Text="Consultar FIPE"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="outline icone" Command="{Binding EditarVeiculoCommand}" ToolTip.Tip="Editar veículo">
+                            <PathIcon Data="{x:Static ui:Icones.Editar}"/>
+                        </Button>
+                        <Button Classes="outline icone perigo" Command="{Binding ExcluirVeiculoCommand}" ToolTip.Tip="Excluir veículo">
+                            <PathIcon Data="{x:Static ui:Icones.Excluir}"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ===== Indicadores ===== -->
+            <ItemsControl ItemsSource="{Binding Indicadores}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" ColumnSpacing="14"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:Indicador">
+                        <Border Classes="card indicador" Classes.destaque="{Binding Destaque}" Padding="16,14">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="{Binding Titulo}" Classes="muted small" FontWeight="SemiBold"
+                                               VerticalAlignment="Center"/>
+                                    <Border Grid.Column="1" Classes="icone-circulo"
+                                            Classes.positivo="{Binding EhPositivo}" Classes.negativo="{Binding EhNegativo}">
+                                        <PathIcon Data="{Binding Icone}" Width="14" Height="14"/>
+                                    </Border>
+                                </Grid>
+                                <TextBlock Text="{Binding Valor}" FontSize="22" FontWeight="Bold"
+                                           Classes.positivo="{Binding EhPositivo}" Classes.negativo="{Binding EhNegativo}"/>
+                                <TextBlock Text="{Binding Detalhe}" Classes="muted small" TextTrimming="CharacterEllipsis"
+                                           ToolTip.Tip="{Binding Detalhe}"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- ===== Gráfico ===== -->
+            <Border Classes="card">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Histórico de cotações" Classes="h2"/>
+                            <TextBlock Text="{Binding ResumoGrafico}" Classes="muted small"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Top" HorizontalAlignment="Right">
+                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"
+                                    IsVisible="{Binding TemCotacoes}">
+                            <Border Classes="segmentado periodo">
+                                <ItemsControl ItemsSource="{Binding Modos}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ModoPeriodoOpcao">
+                                            <RadioButton Classes="segmento" GroupName="modoPeriodo" Content="{Binding Rotulo}"
+                                                         IsChecked="{Binding Selecionado}" ToolTip.Tip="{Binding Dica}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                            <ComboBox Classes="periodo" ItemsSource="{Binding SubOpcoes}" SelectedItem="{Binding SubSelecionada}"
+                                      IsVisible="{Binding MostrarSubOpcoes}" MaxDropDownHeight="320" VerticalAlignment="Center">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SubPeriodoOpcao">
+                                        <TextBlock Text="{Binding Rotulo}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="16" HorizontalAlignment="Right">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Border Width="14" Height="3" CornerRadius="2" Background="{StaticResource FipeBrush}"
+                                        VerticalAlignment="Center"/>
+                                <TextBlock Text="FIPE" Classes="muted small"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding TemOutrosValores}">
+                                <Ellipse Width="9" Height="9" Fill="#F59E0B" VerticalAlignment="Center"/>
+                                <TextBlock Text="Outros valores" Classes="muted small"/>
+                            </StackPanel>
+                        </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                    <Panel Height="320">
+                        <lvc:CartesianChart Series="{Binding Series}" XAxes="{Binding EixoX}" YAxes="{Binding EixoY}"
+                                            LegendPosition="Hidden" TooltipPosition="Top"
+                                            TooltipBackgroundPaint="{Binding TooltipFundo}"
+                                            TooltipTextPaint="{Binding TooltipTexto}"
+                                            IsVisible="{Binding MostrarGrafico}"/>
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6"
+                                    IsVisible="{Binding SemCotacoesNoPeriodo}">
+                            <TextBlock Text="Nenhum valor neste período" Classes="h2" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Não há cotações neste ano. Escolha outro ano ou '12 meses'." Classes="muted" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10"
+                                    IsVisible="{Binding !TemCotacoes}">
+                            <Border Width="56" Height="56" CornerRadius="28" Background="{DynamicResource AccentSoftBrush}"
+                                    HorizontalAlignment="Center">
+                                <PathIcon Data="{x:Static ui:Icones.Grafico}" Width="26" Height="26"
+                                          Foreground="{DynamicResource AccentTextBrush}"/>
+                            </Border>
+                            <TextBlock Text="Ainda não há cotações para este veículo" Classes="h2" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Consulte a FIPE ou inclua os valores manualmente." Classes="muted"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Panel>
+                </DockPanel>
+            </Border>
+
+            <!-- ===== Cotações ===== -->
+            <Border Classes="card" Padding="20,18,20,12">
+                <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                        <TextBlock Text="Cotações" Classes="h2" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Classes="outline" Command="{Binding NovaCotacaoCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{x:Static ui:Icones.Mais}" Width="12" Height="12"/>
+                                <TextBlock Text="Incluir cotação"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="110,90,140,80,*,80" Margin="12,0">
+                        <TextBlock Grid.Column="0" Text="DATA" Classes="overline"/>
+                        <TextBlock Grid.Column="1" Text="ORIGEM" Classes="overline"/>
+                        <TextBlock Grid.Column="2" Text="VALOR" Classes="overline" HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Column="3" Text="VAR." Classes="overline" HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Column="4" Text="OBSERVAÇÃO" Classes="overline" Margin="20,0,0,0"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource BorderSoftBrush}" Margin="0,4,0,2"/>
+
+                    <TextBlock Text="Nenhuma cotação registrada." Classes="muted" Margin="12,8" IsVisible="{Binding !TemCotacoes}"/>
+
+                    <ItemsControl ItemsSource="{Binding Cotacoes}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:CotacaoItem">
+                                <Border Classes="linha">
+                                    <Grid ColumnDefinitions="110,90,140,80,*,80">
+                                        <TextBlock Grid.Column="0" Text="{Binding DataTexto}" VerticalAlignment="Center"/>
+                                        <Panel Grid.Column="1" VerticalAlignment="Center" ToolTip.Tip="{Binding OrigemDica}"
+                                               HorizontalAlignment="Left" Background="Transparent">
+                                            <Border Classes="pill" IsVisible="{Binding EhFipe}">
+                                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                                    <TextBlock Text="FIPE"/>
+                                                    <PathIcon Data="{x:Static ui:Icones.Editar}" Width="9" Height="9"
+                                                              IsVisible="{Binding EhFipeInformada}"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Classes="pill manual" IsVisible="{Binding EhOutro}"><TextBlock Text="Outro"/></Border>
+                                        </Panel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5"
+                                                    HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                    Background="Transparent" ToolTip.Tip="{Binding ValorDica}">
+                                            <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentTextBrush}"
+                                                     VerticalAlignment="Center" IsVisible="{Binding FoiModificado}"/>
+                                            <TextBlock Text="{Binding ValorTexto}" FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="3" Text="{Binding VariacaoTexto}" Classes="small" FontWeight="SemiBold"
+                                                   Classes.positivo="{Binding VariacaoPositiva}"
+                                                   Classes.negativo="{Binding VariacaoNegativa}"
+                                                   ToolTip.Tip="{Binding VariacaoDica}"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="4" Text="{Binding Observacao}" Classes="muted small"
+                                                   Margin="20,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                                   ToolTip.Tip="{Binding Observacao}"/>
+                                        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
+                                            <Button Classes="ghost icone" ToolTip.Tip="Editar cotação"
+                                                    Command="{Binding $parent[ItemsControl].((vm:DashboardViewModel)DataContext).EditarCotacaoCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <PathIcon Data="{x:Static ui:Icones.Editar}"/>
+                                            </Button>
+                                            <Button Classes="ghost icone perigo" ToolTip.Tip="Excluir cotação"
+                                                    Command="{Binding $parent[ItemsControl].((vm:DashboardViewModel)DataContext).ExcluirCotacaoCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <PathIcon Data="{x:Static ui:Icones.Excluir}"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Consultas ===== -->
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <PathIcon Data="{x:Static ui:Icones.Historico}" Width="16" Height="16"
+                                  Foreground="{DynamicResource MutedBrush}"/>
+                        <TextBlock Text="Últimas consultas FIPE" Classes="h2"/>
+                    </StackPanel>
+                    <TextBlock Text="Nenhuma consulta realizada." Classes="muted" IsVisible="{Binding !Consultas.Count}"/>
+                    <ItemsControl ItemsSource="{Binding Consultas}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

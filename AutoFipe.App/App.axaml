@@ -1,0 +1,408 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AutoFipe.App.App"
+             xmlns:local="using:AutoFipe.App"
+             xmlns:vm="using:AutoFipe.App.ViewModels"
+             RequestedThemeVariant="Default">
+    <!-- "Default" segue o tema do sistema (claro/escuro). -->
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="PageBrush" Color="#F4F6FB"/>
+                    <SolidColorBrush x:Key="BorderSoftBrush" Color="#E5E8F0"/>
+                    <SolidColorBrush x:Key="RowHoverBrush" Color="#F5F6FC"/>
+                    <SolidColorBrush x:Key="MutedBrush" Color="#6B7280"/>
+                    <SolidColorBrush x:Key="TextStrongBrush" Color="#111827"/>
+                    <SolidColorBrush x:Key="AccentSoftBrush" Color="#EEF0FF"/>
+                    <SolidColorBrush x:Key="AccentTextBrush" Color="#4338CA"/>
+                    <SolidColorBrush x:Key="PositiveSoftBrush" Color="#E7F7EE"/>
+                    <SolidColorBrush x:Key="NegativeSoftBrush" Color="#FDECEC"/>
+                    <SolidColorBrush x:Key="ManualSoftBrush" Color="#FEF3DC"/>
+                    <SolidColorBrush x:Key="ManualTextBrush" Color="#B45309"/>
+                    <SolidColorBrush x:Key="PositiveBrush" Color="#15803D"/>
+                    <SolidColorBrush x:Key="NegativeBrush" Color="#DC2626"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="CardBrush" Color="#1A1D27"/>
+                    <SolidColorBrush x:Key="PageBrush" Color="#11131A"/>
+                    <SolidColorBrush x:Key="BorderSoftBrush" Color="#2A2E3B"/>
+                    <SolidColorBrush x:Key="RowHoverBrush" Color="#222633"/>
+                    <SolidColorBrush x:Key="MutedBrush" Color="#9CA3AF"/>
+                    <SolidColorBrush x:Key="TextStrongBrush" Color="#F3F4F6"/>
+                    <SolidColorBrush x:Key="AccentSoftBrush" Color="#262A4A"/>
+                    <SolidColorBrush x:Key="AccentTextBrush" Color="#A5B4FC"/>
+                    <SolidColorBrush x:Key="PositiveSoftBrush" Color="#16301F"/>
+                    <SolidColorBrush x:Key="NegativeSoftBrush" Color="#3A1A1C"/>
+                    <SolidColorBrush x:Key="ManualSoftBrush" Color="#3A2C12"/>
+                    <SolidColorBrush x:Key="ManualTextBrush" Color="#FBBF24"/>
+                    <SolidColorBrush x:Key="PositiveBrush" Color="#4ADE80"/>
+                    <SolidColorBrush x:Key="NegativeBrush" Color="#F87171"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <LinearGradientBrush x:Key="SidebarBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Offset="0" Color="#151829"/>
+                <GradientStop Offset="1" Color="#1E1B4B"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="DestaqueBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Offset="0" Color="#4F46E5"/>
+                <GradientStop Offset="1" Color="#7C3AED"/>
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="FipeBrush" Color="#4F46E5"/>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.DataTemplates>
+        <local:ViewLocator/>
+
+        <!-- Item do log de consultas (dashboard e tela de log): linha do tempo -->
+        <DataTemplate DataType="vm:LogItem">
+            <Grid ColumnDefinitions="Auto,*" Margin="0,6">
+                <Border Classes="icone-circulo" Classes.ok="{Binding Sucesso}" Classes.erro="{Binding Falha}"
+                        VerticalAlignment="Top" Margin="0,1,12,0">
+                    <PathIcon Data="{Binding Icone}" Width="14" Height="14"/>
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="2">
+                    <TextBlock Text="{Binding Veiculo}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                               IsVisible="{Binding MostrarVeiculo}"/>
+                    <TextBlock Text="{Binding Mensagem}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Meta}" Classes="muted small"/>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </Application.DataTemplates>
+
+    <Application.Styles>
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Light" Accent="#4F46E5" RegionColor="#FFFFFF" ErrorText="#DC2626"/>
+                <ColorPaletteResources x:Key="Dark" Accent="#6366F1" RegionColor="#1A1D27" ErrorText="#F87171"/>
+            </FluentTheme.Palettes>
+        </FluentTheme>
+
+        <!-- Tipografia -->
+        <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/></Style>
+        <Style Selector="TextBlock.small"><Setter Property="FontSize" Value="12"/></Style>
+        <Style Selector="TextBlock.overline">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="LetterSpacing" Value="0.6"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.h1">
+            <Setter Property="FontSize" Value="26"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextStrongBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.h2">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextStrongBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.positivo"><Setter Property="Foreground" Value="{DynamicResource PositiveBrush}"/></Style>
+        <Style Selector="TextBlock.negativo"><Setter Property="Foreground" Value="{DynamicResource NegativeBrush}"/></Style>
+
+        <!-- Cards -->
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSoftBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="20"/>
+            <Setter Property="BoxShadow" Value="0 1 3 0 #0D101828, 0 4 14 0 #0A101828"/>
+        </Style>
+
+        <!-- Ícone dentro de um círculo suave -->
+        <Style Selector="Border.icone-circulo">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+        </Style>
+        <Style Selector="Border.icone-circulo > PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Border.icone-circulo.grande">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="CornerRadius" Value="10"/>
+        </Style>
+        <Style Selector="Border.icone-circulo.ok, Border.icone-circulo.positivo">
+            <Setter Property="Background" Value="{DynamicResource PositiveSoftBrush}"/>
+        </Style>
+        <Style Selector="Border.icone-circulo.ok > PathIcon, Border.icone-circulo.positivo > PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource PositiveBrush}"/>
+        </Style>
+        <Style Selector="Border.icone-circulo.erro, Border.icone-circulo.negativo">
+            <Setter Property="Background" Value="{DynamicResource NegativeSoftBrush}"/>
+        </Style>
+        <Style Selector="Border.icone-circulo.erro > PathIcon, Border.icone-circulo.negativo > PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource NegativeBrush}"/>
+        </Style>
+
+        <!-- Indicadores -->
+        <Style Selector="Border.indicador.destaque">
+            <Setter Property="Background" Value="{StaticResource DestaqueBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="BoxShadow" Value="0 8 24 -6 #664F46E5"/>
+        </Style>
+        <Style Selector="Border.indicador.destaque TextBlock"><Setter Property="Foreground" Value="White"/></Style>
+        <Style Selector="Border.indicador.destaque TextBlock.muted"><Setter Property="Foreground" Value="#D9DCFF"/></Style>
+        <Style Selector="Border.indicador.destaque Border.icone-circulo"><Setter Property="Background" Value="#33FFFFFF"/></Style>
+        <Style Selector="Border.indicador.destaque Border.icone-circulo PathIcon"><Setter Property="Foreground" Value="White"/></Style>
+
+        <!-- Pílulas (tags) -->
+        <Style Selector="Border.pill">
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="Padding" Value="9,3"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+        </Style>
+        <Style Selector="Border.pill TextBlock">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+        </Style>
+        <Style Selector="Border.pill PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+            <Setter Property="Width" Value="12"/>
+            <Setter Property="Height" Value="12"/>
+        </Style>
+        <Style Selector="Border.pill.manual"><Setter Property="Background" Value="{DynamicResource ManualSoftBrush}"/></Style>
+        <Style Selector="Border.pill.manual TextBlock"><Setter Property="Foreground" Value="{DynamicResource ManualTextBrush}"/></Style>
+        <Style Selector="Border.pill.neutro"><Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/></Style>
+        <Style Selector="Border.pill.neutro TextBlock"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/></Style>
+        <Style Selector="Border.pill.neutro PathIcon"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/></Style>
+
+        <!-- Placa no padrão Mercosul -->
+        <Style Selector="Border.placa">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#1F2937"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Avatar do veículo (cor do carro) -->
+        <Style Selector="Border.avatar">
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="BorderBrush" Value="#26000000"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="Border.avatar > PathIcon">
+            <Setter Property="Width" Value="20"/>
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Border.avatar.grande">
+            <Setter Property="Width" Value="64"/>
+            <Setter Property="Height" Value="64"/>
+            <Setter Property="CornerRadius" Value="16"/>
+        </Style>
+        <Style Selector="Border.avatar.grande > PathIcon">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+        </Style>
+
+        <!-- Linhas de tabela -->
+        <Style Selector="Border.linha">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Border.linha:pointerover"><Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/></Style>
+
+        <!-- Botões -->
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14,7"/>
+        </Style>
+        <Style Selector="Button.ghost">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+        </Style>
+        <Style Selector="Button.ghost:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.outline">
+            <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSoftBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="Button.icone">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        </Style>
+        <Style Selector="Button.icone PathIcon">
+            <Setter Property="Width" Value="15"/>
+            <Setter Property="Height" Value="15"/>
+        </Style>
+        <!-- Cor aplicada no próprio ícone: o TemplateBinding do Fluent tem prioridade sobre estilos do botão. -->
+        <Style Selector="Button.icone PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        </Style>
+        <Style Selector="Button.icone:pointerover PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+        </Style>
+        <Style Selector="Button.icone.perigo PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource NegativeBrush}"/>
+        </Style>
+        <Style Selector="Button.perigo:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NegativeSoftBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource NegativeBrush}"/>
+        </Style>
+        <Style Selector="Button.perigo-solido /template/ ContentPresenter">
+            <Setter Property="Background" Value="#DC2626"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.perigo-solido:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#B91C1C"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.accent">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <!-- Campos de formulário -->
+        <Style Selector="Label.campo">
+            <Setter Property="Margin" Value="0,10,0,4"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        </Style>
+        <Style Selector="TextBox, NumericUpDown, ComboBox, CalendarDatePicker, DatePicker">
+            <Setter Property="CornerRadius" Value="8"/>
+        </Style>
+
+        <!-- Seletor segmentado (RadioButtons lado a lado) -->
+        <Style Selector="Border.segmentado">
+            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSoftBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="3"/>
+        </Style>
+        <Style Selector="RadioButton.segmento">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="fundo" CornerRadius="8" Padding="10,7" Background="Transparent" Cursor="Hand">
+                        <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center"
+                                          FontWeight="SemiBold" Foreground="{TemplateBinding Foreground}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        </Style>
+        <Style Selector="Border.periodo RadioButton.segmento /template/ Border#fundo">
+            <Setter Property="Padding" Value="10,4"/>
+        </Style>
+        <Style Selector="ComboBox.periodo">
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="10,0,6,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="MinWidth" Value="104"/>
+        </Style>
+        <Style Selector="Border.periodo RadioButton.segmento">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="1"/>
+        </Style>
+        <Style Selector="RadioButton.segmento:checked /template/ Border#fundo">
+            <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+            <Setter Property="BoxShadow" Value="0 1 3 0 #22000000"/>
+        </Style>
+        <Style Selector="RadioButton.segmento:checked">
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+        </Style>
+
+        <!-- Seletor de mês (grade de meses no painel) -->
+        <Style Selector="Button.mes">
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Style Selector="Button.mes TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.mes:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.mes.atual /template/ ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentTextBrush}"/>
+        </Style>
+        <Style Selector="Button.mes.selecionado /template/ ContentPresenter">
+            <Setter Property="Background" Value="#4F46E5"/>
+            <Setter Property="BorderBrush" Value="#4F46E5"/>
+        </Style>
+        <Style Selector="Button.mes.selecionado TextBlock">
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.mes:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.mes:disabled TextBlock">
+            <Setter Property="Opacity" Value="0.35"/>
+        </Style>
+        <Style Selector="Button.mes Ellipse.marca">
+            <Setter Property="Fill" Value="{DynamicResource AccentTextBrush}"/>
+        </Style>
+        <Style Selector="TextBox.invalido /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{DynamicResource NegativeBrush}"/>
+        </Style>
+
+        <!-- Animação de entrada: páginas e diálogos -->
+        <Style Selector="ContentControl.pagina > UserControl">
+            <Style.Animations>
+                <Animation Duration="0:0:0.22" Easing="CubicEaseOut" FillMode="Forward">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0"/>
+                        <Setter Property="TranslateTransform.Y" Value="10"/>
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1"/>
+                        <Setter Property="TranslateTransform.Y" Value="0"/>
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="ContentControl.dialogo > UserControl">
+            <Style.Animations>
+                <Animation Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Forward">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0"/>
+                        <Setter Property="TranslateTransform.Y" Value="14"/>
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1"/>
+                        <Setter Property="TranslateTransform.Y" Value="0"/>
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+    </Application.Styles>
+</Application>

@@ -1,0 +1,111 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AutoFipe.App.ViewModels"
+             xmlns:ui="using:AutoFipe.App.Visual"
+             x:Class="AutoFipe.App.Views.VeiculoFormView"
+             x:DataType="vm:VeiculoFormViewModel"
+             Width="560">
+    <StackPanel>
+        <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10">
+            <Border Classes="icone-circulo grande" Width="44" Height="44" CornerRadius="12" Margin="0,0,14,0">
+                <PathIcon Data="{x:Static ui:Icones.Carro}" Width="22" Height="22"/>
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="{Binding Titulo}" Classes="h2" FontSize="18"/>
+                <TextBlock Text="Dados do veículo. Campos com * são obrigatórios." Classes="muted small"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- ===== FIPE ===== -->
+        <Border Background="{DynamicResource RowHoverBrush}" CornerRadius="12" Padding="14,4,14,12" Margin="0,4,0,0">
+            <StackPanel>
+                <Grid ColumnDefinitions="150,12,*">
+                    <StackPanel Grid.Column="0">
+                        <Label Classes="campo" Content="Tipo"/>
+                        <ComboBox ItemsSource="{Binding Tipos}" SelectedItem="{Binding TipoSelecionado}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <Label Classes="campo" Content="Código FIPE (opcional)"/>
+                        <Grid ColumnDefinitions="*,8,Auto">
+                            <TextBox Text="{Binding CodigoFipe}" Watermark="ex.: 001004-9" MaxLength="8"/>
+                            <Button Grid.Column="2" Classes="outline" Command="{Binding BuscarFipeCommand}"
+                                    ToolTip.Tip="Confere o código, preenche marca e modelo com os nomes da FIPE e lista as versões">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <PathIcon Data="{x:Static ui:Icones.Busca}" Width="14" Height="14"
+                                              IsVisible="{Binding !BuscandoFipe}"/>
+                                    <ProgressBar IsIndeterminate="True" Width="14" MinWidth="14" Height="3"
+                                                 IsVisible="{Binding BuscandoFipe}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Buscar na FIPE"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="{Binding MensagemFipe}" TextWrapping="Wrap" Classes="small" Margin="0,8,0,0"
+                           Classes.negativo="{Binding MensagemFipeErro}"
+                           IsVisible="{Binding MensagemFipe, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                <TextBlock Classes="muted small" TextWrapping="Wrap" Margin="0,8,0,0"
+                           IsVisible="{Binding MensagemFipe, Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                           Text="'Buscar na FIPE' confere o código, preenche marca e modelo e lista as versões."/>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,10,0,0" IsEnabled="{Binding TemCodigoFipe}">
+                    <StackPanel VerticalAlignment="Center" Spacing="1">
+                        <TextBlock Text="Busca automática mensal" FontWeight="SemiBold"/>
+                        <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                   Text="O AutoFipe.Worker consulta a FIPE todo mês. Desligada, a consulta só acontece pelo botão 'Consultar FIPE'."/>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding BuscaAutomatica}" OnContent="" OffContent=""
+                                  Margin="12,0,0,0" VerticalAlignment="Center"
+                                  ToolTip.Tip="Ativar/desativar a busca mensal automática da cotação FIPE"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- ===== Dados ===== -->
+        <Grid ColumnDefinitions="*,12,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+            <StackPanel Grid.Row="0" Grid.Column="0">
+                <Label Classes="campo" Content="Marca *"/>
+                <TextBox Text="{Binding Marca}" Watermark="Ex.: Fiat"/>
+            </StackPanel>
+            <StackPanel Grid.Row="0" Grid.Column="2">
+                <Label Classes="campo" Content="Ano (modelo) *"/>
+                <NumericUpDown Value="{Binding Ano}" Minimum="1900" Maximum="{Binding AnoMaximo}"
+                               Increment="1" FormatString="0" ParsingNumberStyle="Integer"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3">
+                <Label Classes="campo" Content="Modelo *"/>
+                <TextBox Text="{Binding Modelo}" Watermark="Ex.: Palio EX 1.0 mpi 2p (pode ser um apelido)"/>
+            </StackPanel>
+
+            <!-- Versão FIPE: aparece quando as versões do código foram carregadas -->
+            <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" IsVisible="{Binding MostrarVersoes}">
+                <Label Classes="campo" Content="Versão FIPE (ano e combustível) *"/>
+                <ComboBox ItemsSource="{Binding Versoes}" SelectedItem="{Binding VersaoSelecionada}"
+                          PlaceholderText="Escolha a versão do seu veículo" HorizontalAlignment="Stretch"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="3" Grid.Column="0">
+                <Label Classes="campo" Content="Placa *"/>
+                <TextBox Text="{Binding Placa}" Watermark="ABC1D23" MaxLength="8"/>
+            </StackPanel>
+            <StackPanel Grid.Row="3" Grid.Column="2">
+                <Label Classes="campo" Content="Cor *"/>
+                <TextBox Text="{Binding Cor}" Watermark="Ex.: Prata"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="4" Grid.Column="0">
+                <Label Classes="campo" Content="RENAVAM"/>
+                <TextBox Text="{Binding Renavam}" Watermark="Opcional" MaxLength="11"/>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Text="{Binding Erro}" Classes="negativo" TextWrapping="Wrap" Margin="0,14,0,0" LineHeight="20"
+                   IsVisible="{Binding Erro, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,24,0,0">
+            <Button Content="Cancelar" Classes="outline" Command="{Binding CancelarCommand}" IsCancel="True"/>
+            <Button Content="Salvar" Command="{Binding SalvarCommand}" Classes="accent" IsDefault="True"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

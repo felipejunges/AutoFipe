@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AutoFipe.App.ViewModels"
+             xmlns:ui="using:AutoFipe.App.Visual"
+             xmlns:ctl="using:AutoFipe.App.Views.Controles"
+             x:Class="AutoFipe.App.Views.CotacaoFormView"
+             x:DataType="vm:CotacaoFormViewModel"
+             Width="440">
+    <StackPanel>
+        <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10">
+            <Border Classes="icone-circulo grande" Width="44" Height="44" CornerRadius="12" Margin="0,0,14,0">
+                <PathIcon Data="{x:Static ui:Icones.Dinheiro}" Width="22" Height="22"/>
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="{Binding Titulo}" Classes="h2" FontSize="18"/>
+                <TextBlock Text="{Binding Subtitulo}" Classes="muted small" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Tipo (só na inclusão) -->
+        <StackPanel IsVisible="{Binding EhNova}">
+            <Label Classes="campo" Content="Tipo"/>
+            <Border Classes="segmentado">
+                <UniformGrid Columns="2">
+                    <RadioButton Classes="segmento" GroupName="tipo" IsChecked="{Binding EhFipe}" Content="Valor FIPE"/>
+                    <RadioButton Classes="segmento" GroupName="tipo" IsChecked="{Binding EhOutroValor}" Content="Outro valor"/>
+                </UniformGrid>
+            </Border>
+        </StackPanel>
+
+        <TextBlock Classes="muted small" TextWrapping="Wrap" Margin="0,10,0,0" IsVisible="{Binding EhDaApi}"
+                   Text="Este valor veio da consulta à FIPE. Você pode ajustá-lo; ele continuará na série FIPE."/>
+
+        <!-- Valor FIPE: mês/ano -->
+        <StackPanel IsVisible="{Binding EhFipe}">
+            <Label Classes="campo" Content="Mês de referência *"/>
+            <ctl:SeletorMes Mes="{Binding Mes}" Minimo="{Binding MesMinimo}" Maximo="{Binding MesMaximo}"
+                            Marcados="{Binding MesesFipe}" IsVisible="{Binding EhNova}"/>
+            <TextBlock Classes="muted small" Margin="0,4,0,0" TextWrapping="Wrap" IsVisible="{Binding EhNova}"
+                       Text="Digite (ex.: 11/2024 ou nov/24) ou escolha no calendário. ↑/↓ mudam o mês."/>
+            <!-- Edição: mês travado -->
+            <TextBox Text="{Binding MesTexto, Mode=OneWay}" IsReadOnly="True" IsVisible="{Binding EhEdicao}"
+                     Focusable="False" Opacity="0.75"/>
+            <TextBlock Classes="muted small" Margin="0,4,0,0" TextWrapping="Wrap" IsVisible="{Binding EhEdicao}"
+                       Text="O mês de uma cotação não pode ser alterado. Para outro mês, inclua uma nova cotação."/>
+        </StackPanel>
+
+        <!-- Outro valor: data completa -->
+        <StackPanel IsVisible="{Binding EhOutroValor}">
+            <Label Classes="campo" Content="Data *"/>
+            <CalendarDatePicker SelectedDate="{Binding Data}" HorizontalAlignment="Stretch" SelectedDateFormat="Short"
+                                DisplayDateStart="{Binding DataMinima}" DisplayDateEnd="{Binding DataMaxima}"/>
+            <TextBlock Classes="muted small" Margin="0,4,0,0" TextWrapping="Wrap" IsVisible="{Binding EhEdicao}"
+                       Text="Só o dia pode ser alterado: o mês de uma cotação não muda."/>
+        </StackPanel>
+
+        <Label Classes="campo" Content="Valor (R$) *"/>
+        <NumericUpDown Value="{Binding Valor}" Minimum="0" Increment="500" FormatString="N2"
+                       ShowButtonSpinner="False" Watermark="0,00"/>
+
+        <Label Classes="campo" Content="Observação"/>
+        <TextBox Text="{Binding Observacao}" MaxLength="500" AcceptsReturn="True" TextWrapping="Wrap" Height="64"
+                 Watermark="Opcional"/>
+
+        <TextBlock Text="{Binding Historico}" Classes="muted small" Margin="0,12,0,0" TextWrapping="Wrap"
+                   IsVisible="{Binding EhEdicao}"/>
+
+        <TextBlock Text="{Binding Erro}" Classes="negativo" TextWrapping="Wrap" Margin="0,14,0,0" LineHeight="20"
+                   IsVisible="{Binding Erro, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,24,0,0">
+            <Button Content="Cancelar" Classes="outline" Command="{Binding CancelarCommand}" IsCancel="True"/>
+            <Button Content="Salvar" Command="{Binding SalvarCommand}" Classes="accent" IsDefault="True"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="AutoFipe.App/AutoFipe.App.csproj" />
+  <Project Path="AutoFipe.Core/AutoFipe.Core.csproj" />
+  <Project Path="AutoFipe.Worker/AutoFipe.Worker.csproj" />
+</Solution>

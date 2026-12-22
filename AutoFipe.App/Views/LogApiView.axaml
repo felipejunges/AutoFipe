@@ -1,0 +1,222 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AutoFipe.App.ViewModels"
+             xmlns:ui="using:AutoFipe.App.Visual"
+             x:Class="AutoFipe.App.Views.LogApiView"
+             x:DataType="vm:LogApiViewModel">
+    <UserControl.Styles>
+        <!-- Selo de status HTTP -->
+        <Style Selector="Border.status">
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="7,2"/>
+            <Setter Property="MinWidth" Value="46"/>
+            <Setter Property="Background" Value="{DynamicResource PositiveSoftBrush}"/>
+        </Style>
+        <Style Selector="Border.status TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource PositiveBrush}"/>
+        </Style>
+        <Style Selector="Border.status.erro">
+            <Setter Property="Background" Value="{DynamicResource NegativeSoftBrush}"/>
+        </Style>
+        <Style Selector="Border.status.erro TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource NegativeBrush}"/>
+        </Style>
+        <!-- Blocos de texto monoespaçado (headers, corpo) -->
+        <Style Selector="Border.codigo">
+            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSoftBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12,10"/>
+        </Style>
+        <Style Selector="SelectableTextBlock.codigo">
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="LineHeight" Value="18"/>
+        </Style>
+        <Style Selector="TextBlock.secao">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,16,0,6"/>
+        </Style>
+        <Style Selector="ListBox.chamadas ListBoxItem">
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Margin" Value="0,1"/>
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel Margin="28,24">
+        <!-- Cabeçalho -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,16">
+            <Border Classes="icone-circulo grande" Margin="0,0,14,0" Width="48" Height="48" CornerRadius="14">
+                <PathIcon Data="{x:Static ui:Icones.Api}" Width="24" Height="24"/>
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="Log da API" Classes="h1"/>
+                <TextBlock Text="{Binding Resumo}" Classes="muted" TextWrapping="Wrap"/>
+            </StackPanel>
+            <!-- Retenção -->
+            <Border Grid.Column="2" Classes="card" Padding="14,10" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="Manter por" VerticalAlignment="Center"/>
+                    <NumericUpDown Value="{Binding DiasRetencao}" Minimum="1" Maximum="{Binding DiasMaximo}" Increment="1"
+                                   FormatString="0" ParsingNumberStyle="Integer" Width="120"
+                                   ToolTip.Tip="Registros mais antigos que isso são removidos automaticamente (pelo App e pelo Worker)"/>
+                    <TextBlock Text="dias" VerticalAlignment="Center"/>
+                    <Button Content="Salvar" Classes="accent" Command="{Binding SalvarRetencaoCommand}"
+                            IsEnabled="{Binding RetencaoAlterada}"/>
+                    <Border Width="1" Background="{DynamicResource BorderSoftBrush}" Margin="4,2"/>
+                    <Button Classes="ghost perigo" Command="{Binding LimparTudoCommand}" ToolTip.Tip="Excluir todos os registros">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{x:Static ui:Icones.Excluir}" Width="14" Height="14"/>
+                            <TextBlock Text="Limpar"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Filtros -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,14">
+            <TextBox Text="{Binding Texto}" Watermark="Buscar na URL, no corpo da resposta ou no erro (ex.: 001004-9, 429)">
+                <TextBox.InnerLeftContent>
+                    <PathIcon Data="{x:Static ui:Icones.Busca}" Width="14" Height="14" Margin="10,0,0,0"
+                              Foreground="{DynamicResource MutedBrush}"/>
+                </TextBox.InnerLeftContent>
+            </TextBox>
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Origens}" SelectedItem="{Binding Origem}" Margin="12,0,0,0"
+                      MinWidth="120" ToolTip.Tip="Quem fez a chamada"/>
+            <ToggleSwitch Grid.Column="2" IsChecked="{Binding SomenteErros}" OnContent="Somente erros"
+                          OffContent="Somente erros" VerticalAlignment="Center" Margin="16,0"/>
+            <Button Grid.Column="3" Classes="outline" Command="{Binding CarregarCommand}" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{x:Static ui:Icones.Atualizar}" Width="14" Height="14"/>
+                    <TextBlock Text="Atualizar"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Lista + detalhe -->
+        <Grid ColumnDefinitions="5*,16,6*">
+            <Border Classes="card" Padding="6">
+                <Panel>
+                    <ListBox Classes="chamadas" ItemsSource="{Binding Itens}" SelectedItem="{Binding Selecionado}"
+                             Background="Transparent" IsVisible="{Binding TemItens}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ApiLogItem">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="{Binding Dica}">
+                                    <Border Classes="status" Classes.erro="{Binding Falha}" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Status}"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="10,0" Spacing="1">
+                                        <TextBlock Text="{Binding Caminho}" TextTrimming="CharacterEllipsis" FontWeight="Medium"/>
+                                        <TextBlock Classes="muted small">
+                                            <Run Text="{Binding Hora}"/>
+                                            <Run Text=" · "/>
+                                            <Run Text="{Binding Origem}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{Binding Duracao}" Classes="muted small"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8"
+                                IsVisible="{Binding !TemItens}" Margin="20">
+                        <TextBlock Text="Nenhuma chamada encontrada" Classes="h2" HorizontalAlignment="Center"/>
+                        <TextBlock Text="As chamadas aparecem aqui ao consultar a FIPE pelo App ou pelo Worker."
+                                   Classes="muted" TextWrapping="Wrap" TextAlignment="Center"/>
+                    </StackPanel>
+                </Panel>
+            </Border>
+
+            <Border Grid.Column="2" Classes="card" Padding="0">
+                <Panel>
+                    <TextBlock Text="Selecione uma chamada para ver os detalhes." Classes="muted"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               IsVisible="{Binding Detalhe, Converter={x:Static ObjectConverters.IsNull}}"/>
+                    <ScrollViewer IsVisible="{Binding Detalhe, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <StackPanel Margin="20,18" DataContext="{Binding Detalhe}" x:DataType="vm:ApiLogDetalhe">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Border Classes="status" Classes.erro="{Binding Falha}" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding StatusTexto}"/>
+                                </Border>
+                                <SelectableTextBlock Grid.Column="1" Text="{Binding Titulo}" Classes="h2" Margin="10,0"
+                                                     TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                <Button Grid.Column="2" Classes="outline" VerticalAlignment="Top"
+                                        Command="{Binding $parent[UserControl].((vm:LogApiViewModel)DataContext).CopiarCommand}"
+                                        ToolTip.Tip="Copia todos os detalhes da chamada">
+                                    <TextBlock Text="Copiar tudo"/>
+                                </Button>
+                            </Grid>
+                            <TextBlock Text="{Binding Quando}" Classes="muted small" Margin="0,6,0,0"/>
+
+                            <Border Classes="codigo" Margin="0,12,0,0" IsVisible="{Binding TemErro}"
+                                    Background="{DynamicResource NegativeSoftBrush}">
+                                <SelectableTextBlock Text="{Binding Log.Erro}" Classes="codigo"
+                                                     Foreground="{DynamicResource NegativeBrush}"/>
+                            </Border>
+
+                            <TextBlock Text="Requisição" Classes="secao"/>
+                            <Border Classes="codigo">
+                                <SelectableTextBlock Classes="codigo">
+                                    <Run Text="{Binding Log.Metodo}" FontWeight="Bold"/>
+                                    <Run Text=" "/>
+                                    <Run Text="{Binding Log.Url}"/>
+                                </SelectableTextBlock>
+                            </Border>
+
+                            <TextBlock Text="Parâmetros" Classes="secao"/>
+                            <ItemsControl ItemsSource="{Binding Parametros}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ParametroItem">
+                                        <Grid ColumnDefinitions="130,*" Margin="0,2">
+                                            <TextBlock Text="{Binding Nome}" Classes="muted"/>
+                                            <SelectableTextBlock Grid.Column="1" Text="{Binding Valor}" Classes="codigo"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Text="Headers da requisição" Classes="secao"/>
+                            <Border Classes="codigo">
+                                <SelectableTextBlock Text="{Binding RequestHeaders}" Classes="codigo"/>
+                            </Border>
+
+                            <StackPanel IsVisible="{Binding TemCorpoRequisicao}">
+                                <TextBlock Text="Corpo da requisição" Classes="secao"/>
+                                <Border Classes="codigo">
+                                    <SelectableTextBlock Text="{Binding Log.RequestBody}" Classes="codigo"/>
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel IsVisible="{Binding TemRespostaHeaders}">
+                                <TextBlock Text="Headers da resposta" Classes="secao"/>
+                                <Border Classes="codigo">
+                                    <SelectableTextBlock Text="{Binding Log.ResponseHeaders}" Classes="codigo"/>
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel IsVisible="{Binding TemCorpo}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Corpo da resposta" Classes="secao"/>
+                                    <Button Grid.Column="1" Classes="ghost" Content="Copiar corpo" VerticalAlignment="Bottom"
+                                            Margin="0,0,0,2"
+                                            Command="{Binding $parent[UserControl].((vm:LogApiViewModel)DataContext).CopiarCorpoCommand}"/>
+                                </Grid>
+                                <Border Classes="codigo">
+                                    <SelectableTextBlock Text="{Binding Corpo}" Classes="codigo"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

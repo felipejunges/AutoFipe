@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <UserSecretsId>dotnet-AutoFipe.Worker-bcb04c86-7f3a-4835-b62e-db2c8a37aa2d</UserSecretsId>
+    </PropertyGroup>
+
+    <!-- Publicado para Windows, roda em segundo plano sem abrir janela de console (iniciado no logon). -->
+    <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('win'))">
+        <OutputType>WinExe</OutputType>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16"/>
+        <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="10.0.16"/>
+        <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16"/>
+        <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16"/>
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\AutoFipe.Core\AutoFipe.Core.csproj" />
+    </ItemGroup>
+</Project>
